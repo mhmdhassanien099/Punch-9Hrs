@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" sizes="32x32" href="adding-location-3d-icon_84443-57120.jpg">
+<link rel="icon" type="image/png" sizes="16x16" href="adding-location-3d-icon_84443-57120.jpg">
+<title>Punch In/Out System Modern</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: linear-gradient(135deg, #e0f7fa, #f5f7fa);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 2rem;
+  }
+
+  /* Modern header */
+  header {
+    width: 95%;
+    max-width: 750px;
+    margin: 1rem 0;
+    padding: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-size: 2rem;
+    color: #333;
+    background: rgba(255,255,255,0.8);
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,200,200,0.3);
+    animation: headerSlide 1s ease-out;
+  }
+
+  @keyframes headerSlide {
+    0% { opacity: 0; transform: translateY(-50px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  main {
+    width: 100%;
+    max-width: 750px;
+    padding: 1rem;
+    flex: 1;
+    animation: mainFade 1s ease-out 0.5s forwards;
+    opacity: 0;
+  }
+
+  @keyframes mainFade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  .buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+
+  button {
+    flex: 1;
+    margin: 0.3rem;
+    padding: 1rem;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    color: #fff;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s ease;
+  }
+
+  button:hover { transform: translateY(-3px); box-shadow: 0 8px 15px rgba(0,0,0,0.3); }
+
+  #punchIn { background: #28a745; }
+  #punchOut { background: #dc3545; }
+  #off { background: #ff9800; }
+  #reset { background: #6c757d; }
+
+  .break-note {
+    font-size: 0.85rem;
+    color: #777;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  /* Summary section */
+  .totals {
+    margin: 1rem 0;
+    text-align: center;
+    font-weight: 600;
+    background: rgba(255,255,255,0.8);
+    padding: 1rem;
+    border-radius: 16px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,200,200,0.3);
+    animation: totalsFade 1s ease-out 1s forwards;
+    opacity: 0;
+  }
+
+  @keyframes totalsFade {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .totals div {
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 0.8rem;
+    color: #333;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, background 0.3s ease;
+  }
+
+  .totals div:hover { transform: translateY(-3px); background: #fff; }
+
+  .totals .hours { color: #28a745; }
+  .totals .extra { color: #d9534f; }
+  .totals .days { color: #007bff; }
+  .totals .off { color: #ff9800; }
+  .totals .average { color: #6f42c1; }
+
+  .log {
+    background: rgba(255,255,255,0.85);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+    overflow-x: auto;
+    animation: logFade 1s ease-out 1.5s forwards;
+    opacity: 0;
+  }
+
+  @keyframes logFade {
+    0% { opacity: 0; transform: translateY(20px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .log h2 {
+    text-align: center;
+    margin-bottom: 1rem;
+    color: #333;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  th, td {
+    padding: 0.7rem;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    font-size: 0.95rem;
+    word-wrap: break-word;
+  }
+
+  th {
+    background: #f7f7f7;
+    color: #555;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  tr {
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+
+  tr.show { opacity: 1; transform: translateX(0); }
+  tr:nth-child(even) { background: #f9f9f9; }
+
+  .extra-hours { color: #d9534f; font-weight: 600; }
+  .off-day { background: #fff3cd !important; }
+
+  @media (max-width: 400px) {
+    button { font-size: 1rem; padding: 0.8rem; }
+    th, td { font-size: 0.85rem; padding: 0.5rem; }
+    .totals { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+<header>Punch In/Out Tracker</header>
+<main>
+  <div class="buttons">
+    <button id="punchIn">Punch In</button>
+    <button id="punchOut">Punch Out</button>
+    <button id="off">End Day</button>
+    <button id="reset">Reset Logs</button>
+  </div>
+  <div class="break-note">💡 Suggestion: Take 30–60 min break if working >8 hours</div>
+
+  <div class="totals">
+    <div class="days">Days Worked: <span id="totalDays">0</span></div>
+    <div class="hours">Hours Worked: <span id="totalHours">0</span></div>
+    <div class="extra">Extra Hours: <span id="totalExtra">0</span></div>
+    <div class="off">Days Off: <span id="totalOff">0</span></div>
+    <div class="average">Average Hours/Day: <span id="avgHours">0</span></div>
+  </div>
+
+  <div class="log">
+    <h2>Log History</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Punch In</th>
+          <th>Punch Out</th>
+          <th>Total Hours</th>
+          <th>Extra Hours</th>
+        </tr>
+      </thead>
+      <tbody id="logTable"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const logTable = document.getElementById('logTable');
+const totalDaysEl = document.getElementById('totalDays');
+const totalHoursEl = document.getElementById('totalHours');
+const totalExtraEl = document.getElementById('totalExtra');
+const totalOffEl = document.getElementById('totalOff');
+const avgHoursEl = document.getElementById('avgHours');
+
+let logs = JSON.parse(localStorage.getItem('punchLogs')) || [];
+
+function updateTable() {
+    logTable.innerHTML = '';
+    let totalHours = 0;
+    let totalExtra = 0;
+    let workedDays = 0;
+    let totalOff = 0;
+
+    logs.forEach((log, index) => {
+        const row = document.createElement('tr');
+
+        let hoursWorked = log.punchOut && log.punchIn ? (new Date(log.punchOut) - new Date(log.punchIn))/3600000 : 0;
+        let extraHours = hoursWorked > 9 ? hoursWorked - 8 : 0;
+
+        if (hoursWorked > 0) workedDays++;
+        if (log.isOff) totalOff++;
+
+        totalHours += hoursWorked;
+        totalExtra += extraHours;
+
+        row.innerHTML = `
+          <td>${log.date}</td>
+          <td>${log.punchIn ? new Date(log.punchIn).toLocaleTimeString() : '-'}</td>
+          <td>${log.punchOut ? new Date(log.punchOut).toLocaleTimeString() : '-'}</td>
+          <td>${hoursWorked ? hoursWorked.toFixed(2) : '-'}</td>
+          <td class="${extraHours ? 'extra-hours' : ''}">${extraHours ? extraHours.toFixed(2) : '-'}</td>
+        `;
+
+        if (log.isOff) row.classList.add('off-day');
+
+        logTable.appendChild(row);
+        setTimeout(() => row.classList.add('show'), index * 100);
+    });
+
+    totalDaysEl.textContent = workedDays;
+    totalHoursEl.textContent = totalHours.toFixed(2);
+    totalExtraEl.textContent = totalExtra.toFixed(2);
+    totalOffEl.textContent = totalOff;
+    avgHoursEl.textContent = workedDays ? (totalHours/workedDays).toFixed(2) : '0';
+}
+
+// Punch In
+function punchIn() {
+    const now = new Date();
+    logs.push({ date: now.toLocaleDateString(), punchIn: now, punchOut: null });
+    localStorage.setItem('punchLogs', JSON.stringify(logs));
+    updateTable();
+}
+
+// Punch Out
+function punchOut() {
+    const now = new Date();
+    for (let i = logs.length-1; i>=0; i--) {
+        if (!logs[i].punchOut) { logs[i].punchOut = now; break; }
+    }
+    localStorage.setItem('punchLogs', JSON.stringify(logs));
+    updateTable();
+}
+
+// End Day (Off)
+function endDay() {
+    const now = new Date();
+    let offAdded = false;
+    for (let i = logs.length-1; i>=0; i--) {
+        if (!logs[i].punchOut) { logs[i].punchOut = now; offAdded = true; break; }
+    }
+    if (!offAdded) logs.push({ date: now.toLocaleDateString(), punchIn: null, punchOut: null, isOff: true });
+    localStorage.setItem('punchLogs', JSON.stringify(logs));
+    updateTable();
+}
+
+// Reset Logs
+function resetLogs() {
+    if (confirm("Are you sure you want to reset all logs?")) {
+        logs = [];
+        localStorage.removeItem('punchLogs');
+        updateTable();
+    }
+}
+
+document.getElementById('punchIn').addEventListener('click', punchIn);
+document.getElementById('punchOut').addEventListener('click', punchOut);
+document.getElementById('off').addEventListener('click', endDay);
+document.getElementById('reset').addEventListener('click', resetLogs);
+
+updateTable();
+</script>
+</body>
+</html>
